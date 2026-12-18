@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ninsaba"
+dynamic = ["version"]
+description = "Ninsaba — szolgáltató-független, nyílt kódú coding CLI (OpenAI-kompatibilis API)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = [
+    "prompt_toolkit>=3.0.52",  # a modellek nyílválasztója (shortcuts.choice) itt jelent meg
+]
+
+[project.scripts]
+ninsaba = "ninsaba.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "ninsaba.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["ninsaba*"]
+
+[tool.setuptools.package-data]
+ninsaba = ["locales/*.json"]
