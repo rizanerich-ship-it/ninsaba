@@ -111,6 +111,8 @@
   "tui.cleared_old": "(a korábbi napló megmarad: {session})",
   "cli.help_config_dir": "minden fájl (config, munkamenetek, memória) ebbe a mappába kerüljön",
   "sessions.title": "Ninsaba — munkamenetek",
+  "sessions.frame_list": "Munkamenetek",
+  "sessions.frame_details": "Részletek",
   "sessions.empty": "(nincs munkamenet)",
   "sessions.no_details": "(nincs kijelölt munkamenet)",
   "sessions.detail_title": "Részletek",

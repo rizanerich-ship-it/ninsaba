@@ -111,6 +111,8 @@
   "tui.cleared_old": "(the previous journal stays: {session})",
   "cli.help_config_dir": "use this directory for everything (config, sessions, memory)",
   "sessions.title": "Ninsaba — sessions",
+  "sessions.frame_list": "Sessions",
+  "sessions.frame_details": "Details",
   "sessions.empty": "(no sessions)",
   "sessions.no_details": "(no session selected)",
   "sessions.detail_title": "Details",

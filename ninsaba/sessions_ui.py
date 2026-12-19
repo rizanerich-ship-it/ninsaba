@@ -19,6 +19,15 @@ SCOPES = ("all", "today", "running")
 VISIBLE_ROWS = 14
 
 
+def _as_lines(frags: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    """(stílus, szöveg) darabok SORONKÉNT: a FormattedTextControl csak a '\\n' jelet
+    tekinti sortörésnek — a csupasz darabok egyetlen folyó sorba olvadnának össze."""
+    return [
+        (style, text + ("\n" if i < len(frags) - 1 else ""))
+        for i, (style, text) in enumerate(frags)
+    ]
+
+
 class SessionsUI:
     def __init__(self, rows: list[dict[str, Any]] | None = None):
         self.rows = rows if rows is not None else sessmod.list_sessions()
@@ -183,7 +192,7 @@ class SessionsUI:
             run = " [● fut]" if r.get("running") else ""
             line = f"{'▶' if i == self.selected else ' '} {r['session']}  {r.get('turns', 0)}×  {label[:38]}{run}"
             out.append(("class:selected" if i == self.selected else "", line))
-        return out
+        return _as_lines(out)
 
     def right_lines(self) -> list[tuple[str, str]]:
         self._maybe_reload()
@@ -228,7 +237,7 @@ class SessionsUI:
             ("class:dim", ""),
             ("class:dim", i18n.t("sessions.detail_hint")),
         ]
-        return lines
+        return _as_lines(lines)
 
     def footer_text(self) -> str:
         if self.input_mode == "search":
@@ -358,7 +367,10 @@ class SessionsUI:
             width=None,
         )
         pane = VSplit(
-            [Frame(left_window, title="Ninsaba sessions"), Frame(right_window, title="details")]
+            [
+                Frame(left_window, title=i18n.t("sessions.frame_list")),
+                Frame(right_window, title=i18n.t("sessions.frame_details")),
+            ]
         )
         footer = Window(
             FormattedTextControl(lambda: [("class:footer", self.footer_text())]), height=1

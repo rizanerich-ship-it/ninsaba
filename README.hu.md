@@ -42,6 +42,14 @@ indításkor. A program nem kötődik egyetlen modellhez vagy szolgáltatóhoz.
     .venv/bin/pip install .
     .venv/bin/ninsaba
 
+Hogy bárhonnan elég legyen a `ninsaba` szó, tedd a PATH-ra, például:
+
+    ln -s "$PWD/.venv/bin/ninsaba" ~/.local/bin/ninsaba
+
+(a `~/.local/bin` legyen a PATH-ban), vagy telepítsd pipx-szel:
+
+    pipx install .
+
 vagy fejlesztéshez:
 
     python3 -m venv .venv

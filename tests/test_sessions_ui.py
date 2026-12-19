@@ -248,3 +248,53 @@ def test_ui_restore_last_of_rapid_trash_repeated(home):
                 p.unlink()
         for p in sessmod.list_trash():
             p.unlink()
+
+
+def test_ui_detail_lines_are_separate_lines(home):
+    """A jobb oldali részletek soronként jelennek meg (a FormattedTextControl csak a \\n-ből tör)."""
+    sid = _mk("det", "/proj/det", "részlet szöveg")
+    ui = SessionsUI()
+    frags = ui.right_lines()
+    text = "".join(t for _, t in frags)
+    lines = text.split("\n")
+    assert len(lines) == len(frags)  # minden (stílus, szöveg) darab külön sor
+    assert f"{i18n.t('sessions.f_session')}: {sid}" in lines
+    assert any(ln.startswith(f"{i18n.t('sessions.f_cwd')}: ") for ln in lines)
+    assert any(ln.startswith(f"{i18n.t('sessions.f_model')}: ") for ln in lines)
+    assert not any(i18n.t("sessions.f_session") in a and i18n.t("sessions.f_cwd") in a for a in lines)
+
+
+def test_ui_list_lines_are_separate_lines(home):
+    _mk("l1", "/p1", "első")
+    _mk("l2", "/p2", "második")
+    ui = SessionsUI()
+    frags = ui.left_lines()
+    text = "".join(t for _, t in frags)
+    assert text.count("\n") == len(frags) - 1
+    assert text.split("\n")[-1]  # az utolsó sor után nincs üres darab
+
+
+def test_ui_frame_titles_come_from_locales(home, monkeypatch):
+    """A két keret címe a nyelvi fájlból jön (nincs beégetett angol cím)."""
+    _mk("fr", "/p", "keret")
+    seen: list[str] = []
+    real_t = i18n.t
+
+    def spy(key: str, **kw: object) -> str:
+        seen.append(key)
+        return real_t(key, **kw)
+
+    monkeypatch.setattr(i18n, "t", spy)
+    from prompt_toolkit.application import create_app_session
+    from prompt_toolkit.input import create_pipe_input
+    from prompt_toolkit.output import DummyOutput
+
+    with create_pipe_input() as pipe:
+        with create_app_session(input=pipe, output=DummyOutput()):
+            SessionsUI().build_app()
+    assert "sessions.frame_list" in seen
+    assert "sessions.frame_details" in seen
+    for lang in ("en", "hu"):
+        data = i18n.load_lang(lang)
+        assert data.get("sessions.frame_list")
+        assert data.get("sessions.frame_details")

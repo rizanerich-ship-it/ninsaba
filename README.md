@@ -43,6 +43,14 @@ first start. The program is not tied to any single model or provider.
     .venv/bin/pip install .
     .venv/bin/ninsaba
 
+To run it from anywhere as `ninsaba`, put it on your PATH, e.g.:
+
+    ln -s "$PWD/.venv/bin/ninsaba" ~/.local/bin/ninsaba
+
+(`~/.local/bin` must be on PATH), or install with pipx:
+
+    pipx install .
+
 or for development:
 
     python3 -m venv .venv
