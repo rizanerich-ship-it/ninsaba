@@ -7,6 +7,8 @@ It works with any OpenAI-compatible API: you choose the provider (OpenAI, DeepSe
 OpenRouter, a local Ollama / LM Studio, …), the API base URL, the key and the model name on
 first start. The program is not tied to any single model or provider.
 
+Website: <https://amara.zone/en/ninsaba.html>
+
 ## Features
 
 - **Interactive chat** with streamed answers, a thinking indicator and colours

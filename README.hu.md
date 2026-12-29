@@ -7,6 +7,8 @@ OpenAI-kompatibilis API-val működik: a szolgáltatót (OpenAI, DeepSeek, Groq,
 helyi Ollama/LM Studio, …), az API-címet, a kulcsot és a modellnevet te adod meg az első
 indításkor. A program nem kötődik egyetlen modellhez vagy szolgáltatóhoz.
 
+Weboldal: <https://amara.zone/ninsaba.html>
+
 ## Mit tud
 
 - **Interaktív beszélgetés** streamelt válasszal, gondolkodik-jelzővel, színekkel
