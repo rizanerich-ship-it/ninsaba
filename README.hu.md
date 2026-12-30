@@ -39,6 +39,12 @@ Weboldal: <https://amara.zone/ninsaba.html>
 
 ## Telepítés (Linux)
 
+PyPI-ról:
+
+    pipx install ninsaba
+
+Forrásból:
+
     cd ninsaba
     python3 -m venv .venv
     .venv/bin/pip install .

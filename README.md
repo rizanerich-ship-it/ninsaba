@@ -40,6 +40,12 @@ Website: <https://amara.zone/en/ninsaba.html>
 
 ## Installation (Linux)
 
+From PyPI:
+
+    pipx install ninsaba
+
+From source:
+
     cd ninsaba
     python3 -m venv .venv
     .venv/bin/pip install .
