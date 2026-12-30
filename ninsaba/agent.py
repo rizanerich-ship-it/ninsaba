@@ -80,7 +80,7 @@ def load_project_instructions(cwd: Path) -> tuple[str, str | None, str | None]:
 
 
 def format_usage(round_no: int, usage: api.Usage, *, prices: Any = None, tag: str = "") -> str:
-    parts = [f"kör {round_no}"] if not tag else [tag]
+    parts = [i18n.t("agent.round", n=round_no)] if not tag else [tag]
     parts.append(f"prompt={usage.prompt_tokens}")
     if usage.cached_tokens is not None:
         parts.append(f"cache={usage.cached_tokens}")
@@ -88,7 +88,7 @@ def format_usage(round_no: int, usage: api.Usage, *, prices: Any = None, tag: st
     cost = api.estimate_cost(usage, prices)
     if cost is not None:
         parts.append(f"~${cost:.4f}")
-    return "[tokenek · " + " · ".join(parts) + "]"
+    return i18n.t("agent.usage_line", parts=" · ".join(parts))
 
 
 class Agent:

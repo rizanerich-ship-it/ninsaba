@@ -63,7 +63,7 @@ def test_task_mode_end_to_end_with_tool_and_auto_memory(home, monkeypatch, capsy
         out = capsys.readouterr().out
         assert "Kész, megírtam a fájlt." in out
         assert "⏺ write_file" in out
-        assert "[tokenek · kör 2" in out
+        assert "[tokens · round 2" in out
         assert (work / "hello.txt").read_text(encoding="utf-8") == "Szia!"
         # a kérés a mock szerverhez ment, a modell és a kulcs-fejléc nélkül is működik
         assert server.requests[0]["path"] == "/chat/completions"

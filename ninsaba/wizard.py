@@ -86,7 +86,7 @@ def run_wizard(
         if key:
             key_saved = cfgmod.save_api_key(key)
             if not key_saved:
-                print(f"[!] nem sikerült a kulcsot írni: {cfgmod.key_file()}", file=sys.stderr)
+                print(i18n.t("wizard.key_write_failed", file=cfgmod.key_file()), file=sys.stderr)
         if key_saved:
             print(i18n.t("wizard.key_saved", n=len(key), file=str(cfgmod.key_file())))
         elif cfgmod.resolve_api_key():

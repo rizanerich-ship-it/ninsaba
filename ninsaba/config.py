@@ -10,6 +10,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+from . import i18n
+
 APP_NAME = "ninsaba"
 
 # A beviteli mező szövege és az elérhető nyelvek
@@ -285,7 +287,7 @@ def truncate_memory(text: str, max_bytes: int, *, head_ratio: float = 0.25) -> t
     total = len(data)
     if total <= max_bytes:
         return text, 0
-    marker_tpl = "\n\n[… a memória közepe kihagyva: {n} bájt …]\n\n"
+    marker_tpl = i18n.t("config.mem_marker", n="{n}")
     budget = max_bytes - len(marker_tpl.format(n=total).encode("utf-8"))
     if budget <= 0:
         return "", total
@@ -307,7 +309,7 @@ def truncate_memory_tail(text: str, max_bytes: int) -> tuple[str, int]:
     total = len(data)
     if total <= max_bytes:
         return text, 0
-    marker_tpl = "… (régebbi auto-bejegyzések kihagyva: {n} bájt)\n"
+    marker_tpl = i18n.t("config.mem_tail_marker", n="{n}")
     budget = max_bytes - len(marker_tpl.format(n=total).encode("utf-8"))
     if budget <= 0:
         return "", total
@@ -324,7 +326,7 @@ def load_text_file(path: Path, max_bytes: int, *, tail_only: bool = False) -> tu
     try:
         data = path.read_bytes()
     except OSError as e:
-        return "", f"{path} nem olvasható: {e}"
+        return "", i18n.t("config.memory_unreadable", path=path, err=e)
     text = data.decode("utf-8", errors="replace")
     if tail_only:
         content, dropped = truncate_memory_tail(text, max_bytes)
@@ -332,7 +334,7 @@ def load_text_file(path: Path, max_bytes: int, *, tail_only: bool = False) -> tu
         content, dropped = truncate_memory(text, max_bytes)
     warn = None
     if dropped:
-        warn = f"{path} túl nagy ({len(data)} bájt > {max_bytes}): közepe kihagyva ({dropped} bájt)"
+        warn = i18n.t("config.memory_too_large", path=path, size=len(data), max_bytes=max_bytes, dropped=dropped)
     return content.strip(), warn
 
 
@@ -352,7 +354,10 @@ def load_memory_files(cfg: dict[str, Any]) -> tuple[str, list[str]]:
     auto = ""
     if cfg.get("auto_memory", True):
         auto_path = auto_memory_file()
-        remaining = limit - len(manual.encode("utf-8"))
+        header = i18n.t("config.auto_header")
+        # a fejléc és a "manual + auto" közti "\n\n" is a keretbe számít
+        overhead = len(header.encode("utf-8")) + (2 if manual else 0)
+        remaining = limit - len(manual.encode("utf-8")) - overhead
         if remaining > 200 and auto_path.is_file():
             auto, w2 = load_text_file(auto_path, remaining, tail_only=True)
             if w2:
@@ -361,5 +366,5 @@ def load_memory_files(cfg: dict[str, Any]) -> tuple[str, list[str]]:
     if manual:
         parts.append(manual)
     if auto:
-        parts.append("# Automatikus megjegyzések (a program írta)\n\n" + auto)
+        parts.append(header + auto)
     return "\n\n".join(parts).strip(), warnings

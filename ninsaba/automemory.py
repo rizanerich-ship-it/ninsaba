@@ -20,6 +20,7 @@ from typing import Any, Callable
 
 from . import api
 from . import config as cfgmod
+from . import i18n
 from . import session as sessmod
 
 MAX_FACTS_PER_SESSION = 5
@@ -207,7 +208,7 @@ def extract_pending(
             raw = res.text or ""
         except Exception as e:  # noqa: BLE001 — hálózati hiba: maradjon nyitva
             if notify:
-                notify(f"auto-memória: {type(e).__name__} — később újra")
+                notify(i18n.t("auto.notify_error", err=type(e).__name__))
             continue
         facts = [f for f in parse_facts(raw) if _norm(f) not in known]
         if facts:
@@ -225,7 +226,7 @@ def _append_facts(auto_path: Path, session_id: str, facts: list[str], cfg: dict[
         auto_path.parent.mkdir(parents=True, exist_ok=True)
         old = auto_path.read_text(encoding="utf-8") if auto_path.is_file() else ""
         stamp = datetime.now().strftime("%Y-%m-%d")
-        header = "" if old.strip() else "# Automatikus megjegyzések (a Ninsaba írta)\n"
+        header = "" if old.strip() else i18n.t("auto.header_written")
         block = f"\n## {stamp} · {session_id}\n" + "\n".join(f"- {f}" for f in facts) + "\n"
         text = (old.rstrip("\n") + "\n" if old.strip() else header) + block
         limit = cfgmod.resolve_memory_max_bytes(cfg)

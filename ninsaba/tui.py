@@ -208,6 +208,12 @@ def copy_to_clipboard(text: str, console: Console) -> bool:
     return False
 
 
+def notice_token(text: str) -> str:
+    """A notice színe: hiba-szó (angol vagy magyar) → piros, különben halvány."""
+    low = text.lower()
+    return "red" if ("error" in low or "hiba" in low) else "dim"
+
+
 class TUI:
     def __init__(
         self,
@@ -278,7 +284,7 @@ class TUI:
     def _on_notice(self, text: str) -> None:
         self.spinner.stop()
         self._finish_stream_line()
-        token = "red" if ("ERROR" in text or "hiba" in text.lower()) else "dim"
+        token = notice_token(text)
         self.console.line(self.styler.paint(text, token))
 
     def _brief_args(self, args: dict[str, Any], limit: int = 200) -> str:
@@ -731,7 +737,7 @@ class TUI:
                 notify=self.console.line,
             )
         except Exception as e:  # noqa: BLE001 — a kivonat hibája sose törje a kilépést
-            self.console.line(f"auto-memória: {type(e).__name__}")
+            self.console.line(i18n.t("tui.auto_memory_error", err=type(e).__name__))
             return
         if facts:
             self.console.line(i18n.t("tui.memory_added", n=len(facts), path=str(cfgmod.auto_memory_file())))

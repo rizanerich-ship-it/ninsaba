@@ -71,7 +71,7 @@ def _find_session(prefix: str) -> str | None:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="ninsaba",
-        description="Ninsaba — szolgáltató-független coding CLI (OpenAI-kompatibilis API)",
+        description=i18n.t("cli.description"),
     )
     p.add_argument("--version", action="store_true", help=i18n.t("cli.help_version"))
     p.add_argument("--init", action="store_true", help=i18n.t("cli.help_init"))

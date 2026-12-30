@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from . import i18n
+
 TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "type": "function",
@@ -547,7 +549,7 @@ def tool_bg_out(ctx: ToolContext, id: str, tail_chars: int | None = None) -> str
         return f"ERROR: {e}"
     text = data.decode("utf-8", errors="replace")
     if len(text) > limit:
-        text = f"… [{len(text) - limit} chars elől kihagyva]\n" + text[-limit:]
+        text = i18n.t("tools.output_truncated", n=len(text) - limit) + text[-limit:]
     if _slot_alive(slot):
         state = f"running (pid {proc.pid})"
     else:

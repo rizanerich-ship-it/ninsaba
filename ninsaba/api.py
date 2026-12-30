@@ -17,7 +17,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from . import __version__
+from . import __version__, i18n
 
 USER_AGENT = f"ninsaba/{__version__} (+OpenAI-compatible)"
 
@@ -151,7 +151,7 @@ def probe_models(base_url: str, api_key: str = "", *, timeout: float = 10.0) -> 
             try:
                 data = json.loads(body.decode("utf-8", errors="replace"))
             except json.JSONDecodeError:
-                return False, "a válasz nem JSON (rossz cím?)"
+                return False, i18n.t("api.err_not_json")
             items = data.get("data") if isinstance(data, dict) else None
             n = len(items) if isinstance(items, list) else 0
             return True, str(n)
@@ -166,7 +166,7 @@ def probe_models(base_url: str, api_key: str = "", *, timeout: float = 10.0) -> 
             msg += f": {detail[:200]}"
         return False, msg
     except urllib.error.URLError as e:
-        return False, f"nem érhető el ({e.reason})"
+        return False, i18n.t("api.err_unreachable", reason=e.reason)
     except Exception as e:  # noqa: BLE001 — a próba sosem törheti el a wizardot
         return False, str(e)
 
@@ -239,7 +239,7 @@ def _consume_json_response(data: dict[str, Any]) -> ChatResult:
     """Nem-stream válasz (vagy olyan szerver, ami stream=True-ra is JSON-t ad)."""
     choices = data.get("choices") or []
     if not choices:
-        raise APIError(f"üres choices: {json.dumps(data, ensure_ascii=False)[:300]}", status=200)
+        raise APIError(i18n.t("api.err_empty_choices", body=json.dumps(data, ensure_ascii=False)[:300]), status=200)
     msg = choices[0].get("message") or {}
     text = msg.get("content") or ""
     tool_calls = list(msg.get("tool_calls") or [])
@@ -277,7 +277,7 @@ def _consume_sse(
             if not got_first:
                 remaining = first_timeout - (now - started)
                 if remaining <= 0:
-                    raise TimeoutError("első adat időtúllépés")
+                    raise TimeoutError(i18n.t("api.err_first_data_timeout"))
                 sock.settimeout(max(0.05, remaining))
             else:
                 sock.settimeout(max(0.05, idle_timeout))
@@ -343,7 +343,7 @@ def _open_connection(base_url: str, timeout: float) -> tuple[http.client.HTTPCon
     elif parts.scheme == "http":
         conn = http.client.HTTPConnection(parts.hostname or "", parts.port or 80, timeout=timeout)
     else:
-        raise APIError(f"Érvénytelen base_url: {base_url!r} (http:// vagy https:// kell)")
+        raise APIError(i18n.t("api.err_bad_base_url", url=repr(base_url)))
     path = parts.path or "/chat/completions"
     if parts.query:
         path += "?" + parts.query
@@ -373,7 +373,7 @@ def _connect_with_timeout(
             conn.close()
         except Exception:  # noqa: BLE001
             pass
-        raise TimeoutError("első adat időtúllépés")
+        raise TimeoutError(i18n.t("api.err_first_data_timeout"))
     sock = getattr(conn, "sock", None)
     if sock is not None:
         sock.settimeout(max(0.05, remaining))
@@ -460,8 +460,7 @@ def stream_chat(
                 detail = _error_detail(err_body)
                 msg = f"API HTTP {resp.status}: {detail}"
                 if resp.status == 401 and not api_key:
-                    from . import i18n as _i18n
-                    msg += f" ({_i18n.t('api.auth_no_key')})"
+                    msg += f" ({i18n.t('api.auth_no_key')})"
                 # Egyes szolgáltatók nem ismerik a stream_options-t: próbáljuk nélküle
                 if resp.status == 400 and use_stream_options and "stream_options" in detail:
                     use_stream_options = False
@@ -489,7 +488,7 @@ def stream_chat(
                     try:
                         parsed = json.loads(raw)
                     except json.JSONDecodeError:
-                        raise _RetryableStreamError(f"válasz nem JSON: {raw[:200]!r}")
+                        raise _RetryableStreamError(i18n.t("api.err_response_not_json", raw=repr(raw[:200])))
                     result = _consume_json_response(parsed)
                     # a nem-stream választ is leadjuk a felületnek (a streamelt út már megtette)
                     if result.text and on_text is not None and not emitted:
@@ -522,5 +521,5 @@ def stream_chat(
 
     if isinstance(last_error, APIError):
         raise last_error
-    reason = str(last_error) if last_error else "ismeretlen hiba"
-    raise APIError(f"a kérés {attempts} próbálkozás után sem sikerült: {reason}")
+    reason = str(last_error) if last_error else i18n.t("api.err_unknown")
+    raise APIError(i18n.t("api.err_request_failed", attempts=attempts, reason=reason))

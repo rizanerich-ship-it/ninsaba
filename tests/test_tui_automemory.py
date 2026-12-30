@@ -680,3 +680,13 @@ def test_sessions_center_enter_switches_and_esc_stays(home, tmp_path, monkeypatc
     monkeypatch.setattr(sui, "run_sessions_ui", lambda: None)
     tui.open_sessions_center()
     assert agent.session_id == other
+
+
+def test_notice_token_red_for_error_in_both_languages():
+    """A notice piros színe ne függjön a nyelvtől (angol és magyar hiba-szó is)."""
+    from ninsaba.tui import notice_token
+
+    assert notice_token("API error: timeout") == "red"
+    assert notice_token("API-hiba: időtúllépés") == "red"
+    assert notice_token("ERROR: valami") == "red"
+    assert notice_token("[tokens · round 2 · prompt=1]") == "dim"
