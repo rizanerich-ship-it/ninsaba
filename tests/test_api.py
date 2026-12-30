@@ -407,3 +407,41 @@ def test_list_models_names_and_error_is_empty(monkeypatch):
         raise urllib.error.HTTPError(req.full_url, 401, "Unauthorized", {}, None)
     monkeypatch.setattr(api.urllib.request, "urlopen", err_urlopen)
     assert api.list_models("https://api.deepseek.com", "sk-x") == []
+
+
+@pytest.mark.parametrize("bad", ["api.openai.com/v1", "localhost:11434/v1", "foo"])
+def test_probe_and_list_models_without_scheme_do_not_raise(monkeypatch, bad):
+    """http:// nélküli cím: nem kivétel, hanem olvasható hibaüzenet / üres lista."""
+    from ninsaba import i18n
+
+    i18n.set_lang("en")
+    called = []
+
+    def boom(*a, **k):
+        called.append(a)
+        raise AssertionError("urlopen nem hívható sémás cím nélkül")
+
+    monkeypatch.setattr(api.urllib.request, "urlopen", boom)
+    try:
+        ok, info = api.probe_models(bad, "sk-x")
+        assert ok is False
+        assert info.startswith("Invalid base_url")
+        assert "http://" in info and "https://" in info
+        assert api.list_models(bad, "sk-x") == []
+        assert called == []  # a hálózatot el sem indítja
+        # a címet nem egészítjük ki magunktól: marad, ahogy a felhasználó írta
+        assert api._url(bad, "models").startswith(bad + "/")
+    finally:
+        i18n.set_lang("en")
+
+
+def test_bad_base_url_message_is_localized(monkeypatch):
+    from ninsaba import i18n
+
+    i18n.set_lang("hu")
+    try:
+        ok, info = api.probe_models("foo")
+        assert ok is False
+        assert "Érvénytelen base_url" in info
+    finally:
+        i18n.set_lang("en")

@@ -298,3 +298,21 @@ def test_auto_memory_keeps_newest_tail_only(home):
     assert "regi auto teny 0:" not in text  # a legrégebbi kiesett
     assert len(text.encode("utf-8")) <= cfgmod.resolve_memory_max_bytes(cfg)
     assert warns
+
+
+def test_wizard_survives_schemeless_base_url(home, monkeypatch):
+    """http:// nélküli cím: a próba nem száll el ValueError-ral, a wizard kérdez."""
+    def boom(*a, **k):
+        raise AssertionError("urlopen nem hívható sémás cím nélkül")
+
+    from ninsaba import api
+
+    monkeypatch.setattr(api.urllib.request, "urlopen", boom)
+    # a próba elbukik → a wizard megkérdezi: folytatjuk? (n) → WizardAborted, nem ValueError
+    input_fn = _feed(["", "api.openai.com/v1", "n"])
+    with pytest.raises(wizard.WizardAborted):
+        wizard.run_wizard(input_fn=input_fn, key_fn=lambda p="": "sk-titok")
+    # ugyanaz „y"-nal: a mentés végigfut, a cím marad, ahogy beírták
+    input_fn = _feed(["", "api.openai.com/v1", "y", "m1", "t"])
+    saved = wizard.run_wizard(input_fn=input_fn, key_fn=lambda p="": "sk-titok")
+    assert saved["base_url"] == "api.openai.com/v1"

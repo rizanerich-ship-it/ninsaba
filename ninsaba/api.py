@@ -131,6 +131,14 @@ def _url(base_url: str, path: str) -> str:
     return f"{base}/{path.lstrip('/')}"
 
 
+def _has_http_scheme(base_url: str) -> bool:
+    """http:// vagy https:// kezdetű-e a cím? (A címet NEM egészítjük ki.)"""
+    try:
+        return urllib.parse.urlsplit(_url(base_url, "")).scheme.lower() in ("http", "https")
+    except ValueError:
+        return False
+
+
 # --- /models próba (a wizard használja) -------------------------------------
 
 def probe_models(base_url: str, api_key: str = "", *, timeout: float = 10.0) -> tuple[bool, str]:
@@ -140,10 +148,12 @@ def probe_models(base_url: str, api_key: str = "", *, timeout: float = 10.0) -> 
     pontosan. Siker: HTTP 200 és JSON. Hiba: rövid, olvasható ok.
     """
     url = _url(base_url, "models")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    if api_key:
-        req.add_header("Authorization", f"Bearer {api_key}")
+    if not _has_http_scheme(base_url):
+        return False, i18n.t("api.err_bad_base_url", url=repr(base_url))
     try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        if api_key:
+            req.add_header("Authorization", f"Bearer {api_key}")
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             body = resp.read(2_000_000)
             if resp.status != 200:
@@ -177,10 +187,12 @@ def list_models(base_url: str, api_key: str = "", *, timeout: float = 10.0) -> l
     Ugyanaz a cím, mint a probe_models-nél (nem módosítjuk).
     """
     url = _url(base_url, "models")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    if api_key:
-        req.add_header("Authorization", f"Bearer {api_key}")
+    if not _has_http_scheme(base_url):
+        return []
     try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+        if api_key:
+            req.add_header("Authorization", f"Bearer {api_key}")
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             if resp.status != 200:
                 return []
