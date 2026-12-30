@@ -1,6 +1,6 @@
 # Ninsaba
 
-*Hungarian version: [README.hu.md](README.hu.md)*
+*Hungarian version: [README.hu.md](https://github.com/rizanerich-ship-it/ninsaba/blob/main/README.hu.md)*
 
 Provider-independent, open-source (MIT) coding CLI — modelled after the DeepSeek CLI.
 It works with any OpenAI-compatible API: you choose the provider (OpenAI, DeepSeek, Groq,
